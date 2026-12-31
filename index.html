@@ -1,0 +1,112 @@
+<style>
+    body {
+        background: #1e1e2e;
+        color: white;
+        font-family: Arial;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    canvas { 
+        border-radius: 12px;
+        border: 2px solid #444;
+         }
+    #placar {
+         width: 150px;    
+    }
+</style>
+<h1>0i, eu sou o Rodrigo</h1>
+<p>Esse é meu jogo da cobrinha</p>
+<div style="display: flex; gap: 20px;">
+    <canvas id="tela" width="400" height="400" style="background: black"></canvas>
+    <div>
+    <h2 id="placar">Pontos: 0</h2>
+    <h2 id="recorde">Recorde: 0</h2>
+    </div>
+</div>
+<script>
+    const tela = document.getElementById("tela");
+    const pincel = tela.getContext("2d");
+    let x = 200;
+    let y = 200;
+    let direcaoX= 20;
+    let direcaoY = 0;
+    let macaX = 100;
+    let macaY = 120
+    let fimDeJogo = false;
+    let pontos = 0;
+    let corpo = []
+    let tamanho = 0
+    let recorde = 0
+
+    function desenhar() {
+        if (fimDeJogo) {
+            pincel.fillStyle = "white";
+            pincel.font = "30px Arial";
+            pincel.fillText("Fim de jogo", 120, 200);
+            if (pontos > recorde) {
+                recorde = pontos;
+                document.getElementById("recorde").textContent = "Recorde: " + recorde;
+            }
+            return; 
+        }
+        pincel.clearRect(0, 0, 400, 400);
+
+        pincel.fillStyle = "lime";
+        pincel.beginPath()
+        pincel.roundRect(x + 1, y + 1, 18, 18, 6)
+        pincel.fill()
+        pincel.fillStyle = "black";
+        pincel.fillRect(x + 5, y + 5, 3, 3)
+        pincel.fillRect(x + 12, y + 5, 3, 3)
+        pincel.fillStyle = "lime"
+        for (const pedaco of corpo) {
+            pincel.beginPath()
+        pincel.roundRect(pedaco.x + 1, pedaco.y + 1, 18, 18, 6)
+        pincel.fill()
+        }
+        pincel.font = "18px Arial";
+        pincel.fillText ("🍎", macaX + 1, macaY + 17);
+        corpo.unshift({ x: x, y: y });
+            if (corpo.length > tamanho) {
+                corpo.pop();
+            }
+        x = x + direcaoX;
+        y = y + direcaoY;
+        if (x === macaX && y === macaY) {
+            macaX = Math.floor(Math.random() * 20) * 20;
+            macaY = Math.floor(Math.random() * 20) * 20;
+            pontos = pontos + 10;
+            document.getElementById("placar").textContent = "Pontos: " + pontos;
+            tamanho = tamanho + 1
+        }
+        if (x < 0 || x >= 400 || y < 0 || y >= 400) {
+            fimDeJogo = true;
+        }
+        for (const pedaco of corpo) {
+            if (x === pedaco.x && y === pedaco.y) {
+                fimDeJogo = true
+            }
+        }
+        
+    }
+    setInterval(desenhar, 160);
+    document.addEventListener("keydown", function(evento) {
+        if (evento.key === "ArrowRight" || evento.key === "d" || evento.key === "D") { direcaoX = 20; direcaoY = 0; }
+        if (evento.key === "ArrowLeft" || evento.key === "a" || evento.key === "A") { direcaoX = -20; direcaoY = 0; }
+        if (evento.key === "ArrowUp" || evento.key === "w" || evento.key === "W") { direcaoX = 0; direcaoY = -20; }
+        if (evento.key === "ArrowDown" || evento.key === "s" || evento.key === "S") { direcaoX = 0; direcaoY = 20; }
+        if (evento.key === " " && fimDeJogo) {
+            x = 200;
+            y = 200;
+            direcaoX = 20;
+            direcaoY = 0;
+            fimDeJogo = false;
+            pontos = 0;
+            document.getElementById("placar").textContent = "Pontos: 0";
+            corpo = []
+            tamanho = 0
+        }
+    });
+</script>
+
